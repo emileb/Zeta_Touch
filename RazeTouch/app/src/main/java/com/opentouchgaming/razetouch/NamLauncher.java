@@ -27,7 +27,8 @@ public class NamLauncher extends RazeBaseLauncher
 
         SubGame sg = SubGame.addGame(availableSubGames, getRunDirectory(), getSecondaryDirectory(), SUB_DIR, ".", RAZE_GAME_NAM, WEAPON_WHEEL_NBR,
                 new String[]{"NAM.grp", "GAME.CON"}, R.drawable.nam, "NAM", "Copy NAM.GRP and GAME.CON to:", "Put your NAM files here.txt");
-        sg.setExtraArgs("-gamegrp NAM.GRP"); // WW2GI has its own engine entry, pick NAM if both GRPs are here
+        // Pick NAM if WW2GI.GRP is here too; full path or Raze doesn't add the folder (GAME.CON)
+        sg.setExtraArgs("-gamegrp " + quote(sg.getRootPath() + "/NAM.GRP"));
 
         addAddonsDir(engine, RAZE_GAME_NAM, availableSubGames, new String[]{""});
 

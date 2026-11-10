@@ -92,7 +92,7 @@ public class RazeBaseLauncher implements GameLauncherInterface
         }
     }
 
-    private String quote(String s)
+    protected String quote(String s)
     {
         if (s.contains(" "))
         {

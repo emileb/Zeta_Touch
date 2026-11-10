@@ -7,6 +7,7 @@ RC2
 * Raze: Fixed slow startup with many mods or addons installed
 * Fixed the app's data folder not opening in the Files app
 * Fixed empty mod folders appearing in the app's data folder
+* NAM: Fixed 'Missing con file(s)' error when NAM is in the app's own folder
 
 v4.0
 * Added RedNukem engine for Redneck Rampage, Rides Again and Duke Nukem 64
