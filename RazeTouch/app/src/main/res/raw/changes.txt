@@ -8,6 +8,7 @@ RC2
 * Fixed the app's data folder not opening in the Files app
 * Fixed empty mod folders appearing in the app's data folder
 * NAM: Fixed 'Missing con file(s)' error when NAM is in the app's own folder
+* EDuke32, Ion Fury, AMC, A.W.O.L, NBlood, RedNukem: Log files now go in user files, not the game folder
 
 v4.0
 * Added RedNukem engine for Redneck Rampage, Rides Again and Duke Nukem 64
