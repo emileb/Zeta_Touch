@@ -1,15 +1,3 @@
-RC2
-* AMC: Supports the unpacked 5.2 release
-* AMC: Much faster startup
-* Faster startup from the picked storage folder
-* Updating from an older version now asks for your OpenTouch folder
-* EDuke32, Ion Fury, RedNukem: Loose files in the game folder are now found
-* Raze: Fixed slow startup with many mods or addons installed
-* Fixed the app's data folder not opening in the Files app
-* Fixed empty mod folders appearing in the app's data folder
-* NAM: Fixed 'Missing con file(s)' error when NAM is in the app's own folder
-* EDuke32, Ion Fury, AMC, A.W.O.L, NBlood, RedNukem: Log files now go in user files, not the game folder
-
 v4.0
 * Added RedNukem engine for Redneck Rampage, Rides Again and Duke Nukem 64
 * Added World War II GI and Platoon Leader as their own game (copy their files to WW2GI)
@@ -17,6 +5,7 @@ v4.0
 * Updated EDuke32 dev to latest
 * Updated Raze dev with the latest 1.11 fixes
 * Game data can be in a folder you pick instead of needing 'All files access'
+* Updating from an older version now asks for your OpenTouch folder
 * NBlood: Added Cryptic Passage (copy its original or Blood: Fresh Supply files to NBLOOD/cryptic)
 * Added 'Faster loading from storage folder' setting (experimental, much faster for mods with many files)
 * Raze: Added Resolution option to render at a lower resolution for more speed
@@ -24,15 +13,21 @@ v4.0
 * Added gamepad Shift buttons: hold one and press another button for extra bindings
 * Added OpenAL audio backend option
 * EDuke32: Official addons (Nuclear Winter, Duke it out in D.C., Caribbean) in their own folder now use their own game scripts
+* AMC: Supports the unpacked 5.2 release
+* AMC: Much faster startup
 * Added mouse swap and invert options
 * Added touch pad multi-touch option
 * The app's own game data folder can be opened in the Files app from the storage settings
+* EDuke32, Ion Fury, AMC, A.W.O.L, NBlood, RedNukem: Log files now go in user files, not the game folder
 * NBlood: Finer Gamma steps, and holding a menu arrow keeps moving sliders
 * EDuke32, NBlood, AMC: Fixed the Color Correction menu options doing nothing
 * Fixed corrupted sound with AAudio on Android 15
 * Fixed the per-game audio backend setting being ignored
 * EDuke32: Fixed music missing for mods using 'Run from this directory'
 * Fixed the gamepad settings sometimes not loading when opened from a game
+* Raze: Fixed slow startup with many mods or addons installed
+* NAM: Fixed 'Missing con file(s)' error when NAM is in the app's own folder
+* AMC, A.W.O.L: Fixed 'Out of memory' at startup on 32-bit devices
 * Updated to NDK 27
 
 v3.4.1

@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
 
-    <changelogversion versionName="4.0" changeDate="October 27, 2026">
+    <changelogversion versionName="4.0" changeDate="November 14, 2026">
         <changelogtext>Added RedNukem engine for Redneck Rampage, Rides Again and Duke Nukem 64</changelogtext>
         <changelogtext>Added World War II GI and Platoon Leader as their own game (copy their files to WW2GI)</changelogtext>
         <changelogtext>Updated NBlood to latest (r14388)</changelogtext>
         <changelogtext>Updated EDuke32 dev to latest</changelogtext>
         <changelogtext>Updated Raze dev with the latest 1.11 fixes</changelogtext>
         <changelogtext>Game data can be in a folder you pick instead of needing 'All files access'</changelogtext>
+        <changelogtext>Updating from an older version now asks for your OpenTouch folder</changelogtext>
         <changelogtext>NBlood: Added Cryptic Passage (copy its original or Blood: Fresh Supply files to NBLOOD/cryptic)</changelogtext>
         <changelogtext>Added 'Faster loading from storage folder' setting (experimental, much faster for mods with many files)</changelogtext>
         <changelogtext>Raze: Added Resolution option to render at a lower resolution for more speed</changelogtext>
@@ -15,15 +16,21 @@
         <changelogtext>Added gamepad Shift buttons: hold one and press another button for extra bindings</changelogtext>
         <changelogtext>Added OpenAL audio backend option</changelogtext>
         <changelogtext>EDuke32: Official addons (Nuclear Winter, Duke it out in D.C., Caribbean) in their own folder now use their own game scripts</changelogtext>
+        <changelogtext>AMC: Supports the unpacked 5.2 release</changelogtext>
+        <changelogtext>AMC: Much faster startup</changelogtext>
         <changelogtext>Added mouse swap and invert options</changelogtext>
         <changelogtext>Added touch pad multi-touch option</changelogtext>
         <changelogtext>The app's own game data folder can be opened in the Files app from the storage settings</changelogtext>
+        <changelogtext>EDuke32, Ion Fury, AMC, AWOL, NBlood, RedNukem: Log files now go in user files, not the game folder</changelogtext>
         <changelogtext>NBlood: Finer Gamma steps, and holding a menu arrow keeps moving sliders</changelogtext>
         <changelogtext>EDuke32, NBlood, AMC: Fixed the Color Correction menu options doing nothing</changelogtext>
         <changelogtext>Fixed corrupted sound with AAudio on Android 15</changelogtext>
         <changelogtext>Fixed the per-game audio backend setting being ignored</changelogtext>
         <changelogtext>EDuke32: Fixed music missing for mods using 'Run from this directory'</changelogtext>
         <changelogtext>Fixed the gamepad settings sometimes not loading when opened from a game</changelogtext>
+        <changelogtext>Raze: Fixed slow startup with many mods or addons installed</changelogtext>
+        <changelogtext>NAM: Fixed 'Missing con file(s)' error when NAM is in the app's own folder</changelogtext>
+        <changelogtext>AMC, AWOL: Fixed 'Out of memory' at startup on 32-bit devices</changelogtext>
         <changelogtext>Updated to NDK 27</changelogtext>
     </changelogversion>
 
