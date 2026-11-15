@@ -2,7 +2,10 @@ package com.opentouchgaming.razetouch;
 
 import static com.opentouchgaming.androidcore.DebugLog.Level.D;
 
+import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -44,6 +47,7 @@ public class LauncherFragment extends MainFragment
     AMCLauncher amcLauncher;
     NBloodLauncher nbloodLauncher;
     RedNukemLauncher rednukemLauncher;
+    OpenBlood2Launcher openBlood2Launcher;
 
     public LauncherFragment()
     {
@@ -71,6 +75,7 @@ public class LauncherFragment extends MainFragment
         amcLauncher = new AMCLauncher();
         nbloodLauncher = new NBloodLauncher();
         rednukemLauncher = new RedNukemLauncher();
+        openBlood2Launcher = new OpenBlood2Launcher();
     }
 
 
@@ -117,6 +122,9 @@ public class LauncherFragment extends MainFragment
             case EDUKE32_REDNUKEM:
                 launcher = rednukemLauncher;
                 break;
+            case OPENBLOOD2:
+                launcher = openBlood2Launcher;
+                break;
         }
     }
 
@@ -154,6 +162,9 @@ public class LauncherFragment extends MainFragment
             return;
         }
 
+        if (engine.engine == GameEngine.Engine.OPENBLOOD2 && !openBlood2Supported())
+            return;
+
         // Check for engine specific downloads or issues
         if (download)
         {
@@ -183,14 +194,18 @@ public class LauncherFragment extends MainFragment
         if (engine.engine == GameEngine.Engine.EDUKE32_REDNUKEM)
             Utils.copyAsset(getActivity(), "dn64widescreen.pk3", AppInfo.getUserFiles() + "/rednukem/duke64");
 
-        if (selectedSubGame.isRunFromHere())
+        // OpenBlood2 rejects unknown arguments; it gets its data folder from --data-dir
+        if (engine.engine != GameEngine.Engine.OPENBLOOD2)
         {
-            args += " -secondary_path " + selectedSubGame.getFullPath();
-        }
-        else
-        {
-            if (launcher.getSecondaryDirectory() != null)
-                args += " -secondary_path " + launcher.getSecondaryDirectory();
+            if (selectedSubGame.isRunFromHere())
+            {
+                args += " -secondary_path " + selectedSubGame.getFullPath();
+            }
+            else
+            {
+                if (launcher.getSecondaryDirectory() != null)
+                    args += " -secondary_path " + launcher.getSecondaryDirectory();
+            }
         }
 
         // Data folder for the engine to use instead of the CWD, which can't be a SAF folder
@@ -230,6 +245,26 @@ public class LauncherFragment extends MainFragment
         log.log(D, "Intent = " + intent);
 
         startActivity(intent);
+    }
+
+    // OpenBlood2 is arm64-only and renders with Vulkan through SDL_GPU
+    private boolean openBlood2Supported()
+    {
+        String problem = null;
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
+            problem = "Blood II needs Android 8.0 or newer.";
+        else if (!android.os.Process.is64Bit())
+            problem = "Blood II needs a 64-bit (arm64) device.";
+        else if (!getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, 0x400000))
+            problem = "Blood II needs a GPU with Vulkan support.";
+
+        if (problem != null)
+        {
+            new AlertDialog.Builder(getActivity()).setTitle("Blood II").setMessage(problem).setPositiveButton("OK", null).show();
+            return false;
+        }
+        return true;
     }
 
     public View getExtraOptions()

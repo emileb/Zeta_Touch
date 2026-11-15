@@ -36,3 +36,6 @@ project(':changeloglib').projectDir = new File(settingsDir, "/../AndroidCore_Ope
 
 include ':saffal'
 project(':saffal').projectDir = new File(settingsDir, "/../SAFFAL/saffal")
+
+include ':OpenBlood2'
+project(':OpenBlood2').projectDir = new File(settingsDir, "/app/src/main/jni/Games/OpenBlood2")

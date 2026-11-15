@@ -1,0 +1,66 @@
+# OpenBlood2 (Blood II: The Chosen)
+
+Module `:OpenBlood2` (`RazeTouch/app/src/main/jni/Games/OpenBlood2/`), Zeta Touch's first CMake engine module. Upstream is [demonixis/OpenBlood2](https://github.com/demonixis/OpenBlood2), a C++20 rebuild of the LithTech game on SDL3 and SDL_GPU. Our fork is `emileb/OpenBlood2`, branch `master_mobile`. The generic porting guide is in [`../../../docs/porting/`](../../../docs/porting/).
+
+## How it fits
+
+- **SDL3, Vulkan only.** The renderer is SDL_GPU, which has no GLES backend. `EngineOptionsOpenBlood2` sets `sdlVersion = 3` (the `app3000` activity), `glesVersion = 4` (Vulkan) and `touchSurfaceview = true`, so MobileTouchControls draws on its own GLES surface view on top of the game, as GZDoom's Vulkan renderer does in Delta Touch.
+- **arm64 only, API 26+.** It is built with `-DANDROID_PLATFORM=android-26`. `LauncherFragment.openBlood2Supported()` refuses to launch on Android < 8, on 32-bit processes, and on devices without `FEATURE_VULKAN_HARDWARE_VERSION` 1.0.
+- **libSDL3.so** comes from `SDL2_OpenTouch/SDL-3.x` (3.5.0), built by ndk-build with `SDL3_ENABLED=1` in `jni/Android.mk`. Only the arm64 copy is in `libs/`. Rebuild it like any prebuilt: `ndk-build APP_MODULES=SDL3 NDK_LIBS_OUT=<scratch>`, then copy `arm64-v8a/libSDL3.so` in.
+- **Upstream's own SDL3 and its two patches are not used.** The property-lookup fix in `cmake/PatchSdlProperties.cmake` also applies to our fork, which has the same `CHECK_PARAM(!properties)` bug, so watch for it.
+
+## Engine changes (all behind `BLOOD2_OPENTOUCH`, desktop builds unchanged)
+
+- `CMakeLists.txt`: the option; crash capture is compiled out (`BLOOD2_CRASH_SANITIZED`), since Clibs owns the crash signals; `mobile/opentouch.cmake` is included at the end.
+- `cmake/Dependencies.cmake`: `mobile/opentouch_deps.cmake` replaces the SDL3 FetchContent. It imports our `libSDL3.so` as `SDL3::SDL3`, points `sdl3_SOURCE_DIR` at our checkout (the license copies read it), and force-includes `mobile/ndk_compat.h`.
+- `cmake/Packaging.cmake`: the library is `libopenblood2.so`, and upstream's Gradle APK packaging is skipped.
+- `mobile/ndk_compat.h`: NDK 27's libc++ 18 has no floating-point `std::from_chars` (libc++ 20 / NDK 29, upstream's toolchain, has it). The header adds `float`/`double` overloads over `strtof`/`strtod` and switches itself off on libc++ 20+. Upstream's other NDK-29 dependency was `posix_spawn` (API 28), used only by the crash-capture helper.
+- `mobile/opentouch.cmake`: a static `opentouch_glue` library with Clibs' `android_jni_inc.cpp`, `touch_interface_base.cpp`, `LogWritter.c`, `fts.c`, `rand.c`, plus `mobile/`. It is whole-archive linked into `blood2_app` (the JNI entry points are referenced only from Java) and links `touchcontrols` and `saffal`.
+- `mobile/game_interface.cpp`: `PortableInit` points `BLOOD2_USER_DIR` at `$USER_FILES/openblood2` (preferences, controls, saves, logs) and calls `SDL_main`. The `Portable*` functions only write atomics on the touch thread; see "Touch input" below. `window` (needed by Clibs' SDL3 text input) is taken from `SDL_GetKeyboardFocus()` on the first `PortableGetScreenMode()`, so the engine's window code is untouched.
+- `mobile/opentouch.cmake` also links with `-Wl,--wrap=SDL_WaitAndAcquireGPUSwapchainTexture`. The wrapper in `game_interface.cpp` calls Clibs' `frameControlsSDLCallback()` once per frame. GL engines get that call from SDL's buffer swap (GZDoom's Vulkan path calls it from its swapchain), and without it the touch layer never picks a screen mode, so no controls draw and taps go nowhere.
+- `mobile/touch_interface_openblood2.cpp`: Psi's OpenJKDF2 layout without the force panel. Menus are tap-to-position mouse; the engine's menus take mouse pointer events (`menu_input.h`).
+
+Upstream builds four dependencies with FetchContent at configure time (spdlog, ENet, ImGui, miniz). The archives are cached in the engine's `.cache/downloads/` (git-ignored), so the first configure needs network.
+
+SAF folders need SAFFAL's `lstat` and `realpath` (added 2026-11-15): `std::filesystem::canonical` checks the archives and `symlink_status` is used by the music folder scan. On an older SAFFAL a new game from a SAF folder fails with "Finite playlist section binding unavailable: sth.sec", and the data folder with "Cannot resolve base archive".
+
+## Launcher
+
+- `OpenBlood2Launcher.kt`, `SUB_DIR = "BLOOD2"`. Three entries: Blood II (`BLOOD2.REZ`), The Nightmare Levels (`BLOOD2.REZ` + `BLOOD2NM.REZ`, `--nightmares`), and the 1998 demo in `BLOOD2/demo` (`B2DEMO.REZ`, `--demo`).
+- Arguments: `--data-dir <absolute path>`. The engine rejects unknown arguments, so `LauncherFragment` doesn't add the EDuke-family `-secondary_path` for this engine.
+- Language files: the module's `openBlood2LangAssets` task copies the engine's `lang/` (7 translations and the 4.8 MB CJK font) into a generated assets folder, registered with AGP's variant API (`addGeneratedSourceDirectory`). The engine reads them from APK assets (`SDL_GetBasePath()` + `lang/`).
+
+- `src/engine/runtime.cpp` (`__ANDROID__`): creates the GPU device with SDL's clip-distance, depth-clamp and indirect-first-instance features off; the renderer uses none of them, and SDL requires them by default. If that fails, it retries without sampler anisotropy and sets `gpu_sampler_anisotropy = false` (`gpu_registry.h`), so the world sampler doesn't ask for it.
+
+## Touch input
+
+Gameplay input goes in at the engine's action level (`InputAction`, `src/app/input_actions.h`), so it keeps working whatever the player rebinds. All engine-side hooks are under `BLOOD2_OPENTOUCH` (defined, with the project root on the include path, by `mobile/opentouch_deps.cmake`); the API is `mobile/opentouch_input.h`.
+
+- `MovementControls::held()` also returns true for actions the touch controls hold: movement (stick past 0.3, or the digital buttons), run, jump, crouch, strafe, turn/look keys, fire, use and the item keys (medkit, flashlight, binoculars, night goggles). Press actions get the engine's normal fresh-press handling.
+- `OpenTouch::apply()` runs in `frontend.cpp`'s play frame, before the play input is sampled. It queues Command actions (next/previous weapon, inventory, third person) and weapon slots, toggles the engine's own auto-run (`RunLock`) to follow the touch run toggle, and adds look to `MovementControls::touch_x`/`touch_y` (the engine's own touch-camera accumulators, 3 rad per screen width). Mouse-mode look uses the swipe delta; joystick mode integrates the rate.
+- Interface actions (quick save/load, objectives) are read from key events, so `apply()` sends the key the player has bound to them.
+- `OpenTouch::set_screen()` runs once per frame in `frontend.cpp`: Movie (a tap sends Escape), Blank for title, loading and credits screens (a tap sends Enter), Game in play, Menu otherwise. Leaving Game releases everything held.
+- Custom buttons send keys with no default binding (J, K, M, O, Q, U, V, X, Y, F7-F12, ...), for the player to bind in the game's Controls menu.
+- Weapon buttons and the wheel: 1-9, then 0 for the tenth slot.
+
+## Status
+
+Phase 2 (2026-11-15, Note20 Ultra, GOG retail from SAF): taps skip the movies and continue the title and loading screens; the menus work by tap; in play the game controls show and move, look (drag), fire, quick save (`quick.ob2sav` in `user_files/openblood2/saves/retail`) and Back to the pause menu and back all work; the language files load (French checked, then set back to English).
+
+Phase 1, tested 2026-11-15:
+
+- **Note20 Ultra (Adreno 650, Android 13), GOG retail data in the SAF folder `/OpenTouch/Zeta/BLOOD2`:** startup movies with subtitles, title screen, menus by touch, and a new game on Homicide loads `01_SubwayA` and renders the level. The touch overlay draws over the Vulkan surface. Back skips movies and leaves menus.
+- **Pixel 2 (Adreno 540, Android 11), demo, SAF folder:** main menu. Its driver has no `drawIndirectFirstInstance`, fixed by the feature opt-out.
+- **Huawei P20 (Mali-G72, Android 10), demo, primary storage:** GPU device creation failed: no `samplerAnisotropy` (and no depth clamp or clip distance). The anisotropy retry was added afterwards and has **not been run on the P20 yet**.
+- A tap right after a menu change is sometimes ignored; a second tap works.
+- The `SDL_main ... not found in libSDL3.so` line at start is expected (same as OpenJKDF2): the OpenTouch flow starts the game through `PortableInit`.
+- `SDL=` is empty in the engine's version line because our SDL build has no revision string. This is cosmetic.
+- GOG data: only the `.REZ` files, the `.smk` movies, `Music/`, `Players/`, `joystick/` and the `.cfg` files are needed. The `.exe`, `.dll`, `.ren`, `.m3d` files etc. are not used.
+
+## To do (Phase 2)
+
+- Tune look sensitivity (`LOOK_*_SCALE` in `game_interface.cpp`) on several phones.
+- Not yet checked: weapon numbers and wheel, inventory grid, items, physical gamepads (they come through the launcher's gamepad mapping as `Portable*` actions), chat/message text entry, Korean and Chinese text.
+- Options > Setup opens upstream's own data-folder screen, which doesn't apply under the launcher; consider hiding it.
+- Render scale: the app's framebuffer scaler is GL-only, so scaling has to be done in the engine.
+- If phones fail on the features SDL still hard-requires (`independentBlend`, `sampleRateShading`, `imageCubeArray`), relax them in our SDL fork.

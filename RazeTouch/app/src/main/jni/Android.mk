@@ -1,6 +1,8 @@
 TOP_DIR := $(call my-dir)
 LOCAL_PATH := $(call my-dir)
 
+# OpenBlood2 is an SDL3 engine, so libSDL3.so is built alongside SDL2.
+SDL3_ENABLED=1
 
 include $(TOP_DIR)/SDL2_OpenTouch/Android.mk
 

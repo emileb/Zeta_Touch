@@ -33,6 +33,7 @@ import com.opentouchgaming.androidcore.ui.ScopedStorageFirstTimeDialog;
 import com.opentouchgaming.androidcore.ui.StorageConfigDialog;
 import com.opentouchgaming.androidcore.ui.UserFilesDialog;
 import com.opentouchgaming.androidcore.ui.tutorial.Tutorial;
+import com.opentouchgaming.razetouch.engineoptions.EngineOptionsOpenBlood2;
 import com.opentouchgaming.razetouch.engineoptions.EngineOptionsEDuke32_AMC;
 import com.opentouchgaming.razetouch.engineoptions.EngineOptionsEDuke32_AWOL;
 import com.opentouchgaming.razetouch.engineoptions.EngineOptionsEDuke32_Duke;
@@ -160,7 +161,13 @@ public class EntryActivity extends FragmentActivity
 
                 new GameEngine(GameEngine.Engine.RAZE_WW2GI, 7, "World War II GI", "ww2gi", "", razeVersions, razeLoad, " +set cl_syncinput 1 ",
                         GamepadDefinitions.getDefinition(AppInfo.Apps.RAZE_TOUCH), R.drawable.ww2gi, 0, 0x00d6731c, R.drawable.raze_button_bg_foucable,
-                        EngineOptionsRaze.class),};
+                        EngineOptionsRaze.class),
+
+                // arm64-only, SDL3 (app3000) and Vulkan
+                new GameEngine(GameEngine.Engine.OPENBLOOD2, 8, "Blood II", "openblood2", "", new String[]{"0.6.1"},
+                        new String[][]{{"touchcontrols", "openblood2"}}, "",
+                        GamepadDefinitions.getDefinition(AppInfo.Apps.RAZE_TOUCH), R.drawable.openblood2, 0, 0x008a0b0b, R.drawable.raze_button_bg_foucable,
+                        EngineOptionsOpenBlood2.class),};
 
         List<StorageConfigDialog.StorageExamples> examples = new ArrayList<>();
         examples.add(new StorageConfigDialog.StorageExamples("Duke Nukem 3D", "(DUKE3D.GRP):", StorageConfigDialog.PathLocation.BOTH, "/DUKE"));
@@ -173,6 +180,7 @@ public class EntryActivity extends FragmentActivity
         examples.add(new StorageConfigDialog.StorageExamples("Redneck Rampage", "(All files):", StorageConfigDialog.PathLocation.BOTH, "/REDNECK"));
         examples.add(new StorageConfigDialog.StorageExamples("NAM", "(NAM.GRP, GAME.COM, NAM.RTS):", StorageConfigDialog.PathLocation.BOTH, "/NAM"));
         examples.add(new StorageConfigDialog.StorageExamples("World War II GI", "(WW2GI.GRP, PLATOONL.DAT, PLATOONL.DEF):", StorageConfigDialog.PathLocation.BOTH, "/WW2GI"));
+        examples.add(new StorageConfigDialog.StorageExamples("Blood II", "(BLOOD2.REZ, ...):", StorageConfigDialog.PathLocation.BOTH, "/BLOOD2"));
         examples.add(new StorageConfigDialog.StorageExamples("Powerslave", "(STUFF.DAT):", StorageConfigDialog.PathLocation.BOTH, "/PS"));
 
         //examples.add(new StorageConfigDialog.StorageExamples("User files", "(config, saves etc):", StorageConfigDialog.PathLocation.PRIM, "/user_files"));

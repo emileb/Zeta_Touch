@@ -68,3 +68,7 @@
 	path = RazeTouch/app/src/main/jni/amcduke32
 	url = https://github.com/emileb/amcduke32.git
 	branch = 5.2x_mobile
+[submodule "RazeTouch/app/src/main/jni/Games/OpenBlood2/src/main/jni/OpenBlood2"]
+	path = RazeTouch/app/src/main/jni/Games/OpenBlood2/src/main/jni/OpenBlood2
+	url = https://github.com/emileb/OpenBlood2.git
+	branch = master_mobile
