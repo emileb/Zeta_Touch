@@ -29,6 +29,7 @@ v4.0
 * Raze: Fixed slow startup with many mods or addons installed
 * NAM: Fixed 'Missing con file(s)' error when NAM is in the app's own folder
 * AMC, A.W.O.L: Fixed 'Out of memory' at startup on 32-bit devices
+* NBlood: Fixed moving forward sometimes going backwards at high frame rates or with V-Sync, and over-sensitive strafing
 * Updated to NDK 27
 
 v3.4.1
