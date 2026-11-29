@@ -2,7 +2,9 @@ package com.opentouchgaming.razetouch;
 
 import static com.opentouchgaming.androidcore.DebugLog.Level.D;
 
+import android.app.ActivityManager;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -21,6 +23,7 @@ import com.opentouchgaming.androidcore.ServerAPI;
 import com.opentouchgaming.androidcore.Utils;
 import com.opentouchgaming.androidcore.common.LaunchIntent;
 import com.opentouchgaming.androidcore.common.MainFragment;
+import com.opentouchgaming.razetouch.engineoptions.EngineOptionsOpenBlood2;
 
 import java.io.File;
 
@@ -247,17 +250,23 @@ public class LauncherFragment extends MainFragment
         startActivity(intent);
     }
 
-    // OpenBlood2 is arm64-only and renders with Vulkan through SDL_GPU
+    // OpenBlood2 is arm64-only and renders with Vulkan or OpenGL ES 3.1 through SDL_GPU
     private boolean openBlood2Supported()
     {
         String problem = null;
+        boolean vulkan = getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, 0x400000);
+        ActivityManager am = (ActivityManager) getActivity().getSystemService(Context.ACTIVITY_SERVICE);
+        boolean gles31 = am.getDeviceConfigurationInfo().reqGlEsVersion >= 0x30001;
+        int renderer = EngineOptionsOpenBlood2.Companion.renderer(getActivity());
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
             problem = "Blood II needs Android 8.0 or newer.";
         else if (!android.os.Process.is64Bit())
             problem = "Blood II needs a 64-bit (arm64) device.";
-        else if (!getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, 0x400000))
-            problem = "Blood II needs a GPU with Vulkan support.";
+        else if (renderer == EngineOptionsOpenBlood2.RENDERER_VULKAN && !vulkan)
+            problem = "This device has no Vulkan. Set the Blood II renderer to Auto or OpenGL ES 3.";
+        else if (!vulkan && !gles31)
+            problem = "Blood II needs a GPU with Vulkan or OpenGL ES 3.1.";
 
         if (problem != null)
         {

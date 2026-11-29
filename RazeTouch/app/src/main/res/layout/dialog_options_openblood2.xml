@@ -15,6 +15,10 @@
         android:orientation="vertical">
 
         <include
+            android:id="@+id/renderer_spinner"
+            layout="@layout/widget_view_spinner" />
+
+        <include
             android:id="@+id/gamepad_config_spinner"
             layout="@layout/widget_view_gamepad_config" />
 

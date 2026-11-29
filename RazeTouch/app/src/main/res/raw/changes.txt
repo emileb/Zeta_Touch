@@ -1,5 +1,5 @@
 v5.0
-* Added Blood II: The Chosen (OpenBlood2), early version: needs a 64-bit device with Vulkan
+* Added Blood II: The Chosen (OpenBlood2), early version: needs a 64-bit device with Vulkan or OpenGL ES 3.1
 * NBlood: Fixed moving forward sometimes going backwards at high frame rates or with V-Sync, and over-sensitive strafing
 
 v4.0
