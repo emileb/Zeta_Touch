@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.core.util.Pair;
 
@@ -247,7 +248,33 @@ public class LauncherFragment extends MainFragment
 
         log.log(D, "Intent = " + intent);
 
+        openBlood2AutoLaunch = engine.engine == GameEngine.Engine.OPENBLOOD2 &&
+                               EngineOptionsOpenBlood2.Companion.renderer(getActivity()) == EngineOptionsOpenBlood2.RENDERER_AUTO
+                               ? System.currentTimeMillis() : 0;
+
         startActivity(intent);
+    }
+
+    // When Blood II was started on Auto; the engine writes vulkan_failed.txt if Vulkan fails.
+    private long openBlood2AutoLaunch = 0;
+
+    @Override
+    public void onResume()
+    {
+        super.onResume();
+
+        // Vulkan failed on Auto: the engine recorded it and closed; start again, now on OpenGL ES.
+        if (openBlood2AutoLaunch != 0)
+        {
+            File marker = new File(AppInfo.getUserFiles() + "/openblood2/vulkan_failed.txt");
+            boolean failed = marker.lastModified() >= openBlood2AutoLaunch - 2000; // Coarse file times.
+            openBlood2AutoLaunch = 0;
+            if (failed && AppInfo.currentEngine != null && AppInfo.currentEngine.engine == GameEngine.Engine.OPENBLOOD2)
+            {
+                Toast.makeText(getActivity(), "Vulkan failed on this device: restarting Blood II with OpenGL ES", Toast.LENGTH_LONG).show();
+                launchGame(AppInfo.currentEngine, false, "");
+            }
+        }
     }
 
     // OpenBlood2 is arm64-only and renders with Vulkan or OpenGL ES 3.1 through SDL_GPU

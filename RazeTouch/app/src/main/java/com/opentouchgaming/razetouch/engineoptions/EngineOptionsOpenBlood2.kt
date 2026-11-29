@@ -49,7 +49,7 @@ class EngineOptionsOpenBlood2 : EngineOptionsInterface
         // Order matches RENDERER_AUTO / VULKAN / GLES
         val renderers = arrayOf<Pair<String, View?>>(Pair("Auto", null), Pair("Vulkan", null), Pair("OpenGL ES 3", null))
         SpinnerWidget(activity, binding.rendererSpinner.root, "Renderer",
-            "Auto uses Vulkan, or OpenGL ES 3 if the device has no Vulkan. OpenGL ES 3 needs ES 3.1 for characters to draw.",
+            "Auto uses Vulkan, or OpenGL ES 3 if the device has no Vulkan or Vulkan fails (it then stays on OpenGL ES; pick Vulkan to retry it).",
             renderers, RENDERER_PREFIX, RENDERER_AUTO, R.drawable.setting_gpu)
 
         GamepadConfigWidget(activity, binding.gamepadConfigSpinner.root, GAMEPAD_CONFIG_KEY)

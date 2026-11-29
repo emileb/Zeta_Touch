@@ -5,6 +5,7 @@ Module `:OpenBlood2` (`RazeTouch/app/src/main/jni/Games/OpenBlood2/`), Zeta Touc
 ## How it fits
 
 - **SDL3, Vulkan or OpenGL ES 3.** The renderer is SDL_GPU. Our SDL fork adds a GLES driver (`src/gpu/gles/`, branch `gles_gpu` of `emileb/SDL`): it takes the same SPIR-V shaders and translates them to GLSL ES with a bundled SPIRV-Cross. It is last in SDL's driver list, so other SDL3 engines still get Vulkan.
+- **Vulkan failure on Auto.** If the game stops on a Vulkan error with the renderer on Auto, the engine writes `user_files/openblood2/vulkan_failed.txt` and closes without its error dialog; `LauncherFragment.onResume()` sees the fresh file and relaunches, and from then on Auto uses GLES while the file exists (Xperia XZ, 2026-11-29). Delete the file, or pick Vulkan, to try Vulkan again.
 - **Renderer choice.** The Blood II options have a Renderer setting: Auto, Vulkan, OpenGL ES 3. Vulkan and OpenGL ES 3 add `--opentouch-gpu vulkan|gles`, which `PortableInit` removes from the arguments and turns into `SDL_HINT_GPU_DRIVER`. On Android, `Runtime::initialize` tries the hinted driver, or Vulkan then GLES for Auto, each with and without anisotropy.
 - **Touch controls on both renderers.** `EngineOptionsOpenBlood2` sets `sdlVersion = 3` (the `app3000` activity), `glesVersion = 4` and `touchSurfaceview = true` for both. MobileTouchControls draws on its own GLES surface view on top of the game, as GZDoom's Vulkan renderer does in Delta Touch, so it never touches the game's GL state. (`glesVersion = 4` only tells Clibs not to run its framebuffer code in the game's context.)
 - **arm64 only, API 26+.** It is built with `-DANDROID_PLATFORM=android-26`. `LauncherFragment.openBlood2Supported()` refuses to launch on Android < 8, on 32-bit processes, when the Renderer is set to Vulkan on a device without it, and on devices with neither Vulkan 1.0 nor OpenGL ES 3.1.
@@ -57,7 +58,7 @@ Device sweep (2026-11-29, demo's first level; Note20 with the full game), GLES /
 |---|---|---|
 | Note20 Ultra (Adreno 650) | 60 | 60 |
 | Pixel 2 (Adreno 540) | 15 | 16 |
-| Xperia XZ (Adreno 530, Android 8) | 8.9 | fails: post-processing `vkCreateGraphicsPipelines`, so Auto stops there |
+| Xperia XZ (Adreno 530, Android 8) | 12.5 (after the broad phase) | fails: post-processing `vkCreateGraphicsPipelines`; Auto falls back to GLES |
 | P20 (Mali-G72) | 16.3 (texture-buffer path) | 22 |
 | POCO M5 (Mali-G57) | 36.2 (texture-buffer path) | 37 |
 
