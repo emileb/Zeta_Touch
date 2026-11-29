@@ -1,5 +1,7 @@
-v4.0
+v5.0
 * Added Blood II: The Chosen (OpenBlood2), early version: needs a 64-bit device with Vulkan
+
+v4.0
 * Added RedNukem engine for Redneck Rampage, Rides Again and Duke Nukem 64
 * Added World War II GI and Platoon Leader as their own game (copy their files to WW2GI)
 * Updated NBlood to latest (r14388)
