@@ -8,7 +8,7 @@ Module `:OpenBlood2` (`RazeTouch/app/src/main/jni/Games/OpenBlood2/`), Zeta Touc
 - **Renderer choice.** The Blood II options have a Renderer setting: Auto, Vulkan, OpenGL ES 3. Vulkan and OpenGL ES 3 add `--opentouch-gpu vulkan|gles`, which `PortableInit` removes from the arguments and turns into `SDL_HINT_GPU_DRIVER`. On Android, `Runtime::initialize` tries the hinted driver, or Vulkan then GLES for Auto, each with and without anisotropy.
 - **Touch controls on both renderers.** `EngineOptionsOpenBlood2` sets `sdlVersion = 3` (the `app3000` activity), `glesVersion = 4` and `touchSurfaceview = true` for both. MobileTouchControls draws on its own GLES surface view on top of the game, as GZDoom's Vulkan renderer does in Delta Touch, so it never touches the game's GL state. (`glesVersion = 4` only tells Clibs not to run its framebuffer code in the game's context.)
 - **arm64 only, API 26+.** It is built with `-DANDROID_PLATFORM=android-26`. `LauncherFragment.openBlood2Supported()` refuses to launch on Android < 8, on 32-bit processes, when the Renderer is set to Vulkan on a device without it, and on devices with neither Vulkan 1.0 nor OpenGL ES 3.1.
-- **ES 3.1 for characters.** The skinning shader reads bones from a vertex-stage storage buffer, and the composite and PBR shaders use `textureGather`. On ES 3.0, or on GPUs that report `GL_MAX_VERTEX_SHADER_STORAGE_BLOCKS = 0` (Mali, see `docs/porting/gotchas.md`), the skinned pipelines fail to build.
+- **ES 3.1 for characters.** The skinning shader reads bones from a vertex-stage storage buffer, and the composite and PBR shaders use `textureGather`, so ES 3.0 can't build them. Mali reports `GL_MAX_VERTEX_SHADER_STORAGE_BLOCKS = 0`; there the driver rewrites vertex storage buffers into texture buffers (`EXT_texture_buffer`), and `SDL_GPU_GLES_VERTEX_TEXEL_BUFFERS=1` forces that path for testing.
 - **libSDL3.so** comes from `SDL2_OpenTouch/SDL-3.x` (3.5.0), built by ndk-build with `SDL3_ENABLED=1` in `jni/Android.mk`; SDL-3.x's `Android.mk` compiles the GLES driver and SPIRV-Cross (C++ exceptions on). Only the arm64 copy is in `libs/`. Rebuild it like any prebuilt: `ndk-build APP_MODULES=SDL3 NDK_LIBS_OUT=<scratch>`, then copy `arm64-v8a/libSDL3.so` in.
 - **Mac development.** The GLES driver was written on the Mac against ANGLE (SwiftShader backend for ES 3.1); the engine's `gles` branch carries the one engine change (ImGui's SDL_GPU backend accepting "gles"), and `master_mobile` is rebased on it.
 - **Upstream's own SDL3 and its two patches are not used.** The property-lookup fix in `cmake/PatchSdlProperties.cmake` also applies to our fork, which has the same `CHECK_PARAM(!properties)` bug, so watch for it.
@@ -58,8 +58,8 @@ Device sweep (2026-11-29, demo's first level; Note20 with the full game), GLES /
 | Note20 Ultra (Adreno 650) | 60 | 60 |
 | Pixel 2 (Adreno 540) | 15 | 16 |
 | Xperia XZ (Adreno 530, Android 8) | 8.9 | fails: post-processing `vkCreateGraphicsPipelines`, so Auto stops there |
-| P20 (Mali-G72) | fails: no vertex storage buffers | 22 |
-| POCO M5 (Mali-G57) | fails: no vertex storage buffers | 37 |
+| P20 (Mali-G72) | 16.3 (texture-buffer path) | 22 |
+| POCO M5 (Mali-G57) | 36.2 (texture-buffer path) | 37 |
 
 The Honor 8A and Moto E4 Plus are 32-bit; the launcher refuses with "needs a 64-bit (arm64) device".
 The Pixel 2 is CPU-bound in the engine on both renderers (about 45% collision sweeps against moving world models, 5% audio mixing, all on the game thread). On Adreno 5xx GLES first ran at 4-6 fps with tile-shaped holes in the view model: the driver's per-draw `glBufferSubData` uniform ring. It now uses a persistently mapped ring. The Pixel 2 also lost whole 320 px bins of the world pass about one frame in 27 (lift walls and the gun flashing out); Adreno 5xx mishandles `glInvalidateFramebuffer`, so the driver skips it there.
