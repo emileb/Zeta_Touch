@@ -1,5 +1,6 @@
 v5.0
 * Added Blood II: The Chosen (OpenBlood2), early version: needs a 64-bit device with Vulkan
+* NBlood: Fixed moving forward sometimes going backwards at high frame rates or with V-Sync, and over-sensitive strafing
 
 v4.0
 * Added RedNukem engine for Redneck Rampage, Rides Again and Duke Nukem 64
@@ -31,7 +32,6 @@ v4.0
 * Raze: Fixed slow startup with many mods or addons installed
 * NAM: Fixed 'Missing con file(s)' error when NAM is in the app's own folder
 * AMC, A.W.O.L: Fixed 'Out of memory' at startup on 32-bit devices
-* NBlood: Fixed moving forward sometimes going backwards at high frame rates or with V-Sync, and over-sensitive strafing
 * Updated to NDK 27
 
 v3.4.1
