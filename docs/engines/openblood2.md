@@ -50,7 +50,19 @@ Gameplay input goes in at the engine's action level (`InputAction`, `src/app/inp
 
 ## Status
 
-GLES (2026-11-29, Note20 Ultra, Adreno 650, Renderer set to OpenGL ES 3): movies, menus, a new game on Homicide and play in `01_SubwayA` at 60 fps, with the hand, weapon and NPCs drawn; Home and back through Recents recreates the EGL surface and keeps rendering. Auto picks Vulkan there. The first build showed only black: Adreno drops a Y-flipped `glBlitFramebuffer` into the window, so the driver now presents with a fullscreen triangle. Not yet run on a Mali phone (P20, POCO M5), where the skinned shaders are expected to fail.
+GLES (2026-11-29, Note20 Ultra, Adreno 650, Renderer set to OpenGL ES 3): movies, menus, a new game on Homicide and play in `01_SubwayA` at 60 fps, with the hand, weapon and NPCs drawn; Home and back through Recents recreates the EGL surface and keeps rendering. Auto picks Vulkan there. The first build showed only black: Adreno drops a Y-flipped `glBlitFramebuffer` into the window, so the driver now presents with a fullscreen triangle. 
+Device sweep (2026-11-29, demo's first level; Note20 with the full game), GLES / Vulkan fps:
+
+| Phone (GPU) | GLES | Vulkan |
+|---|---|---|
+| Note20 Ultra (Adreno 650) | 60 | 60 |
+| Pixel 2 (Adreno 540) | 15 | 16 |
+| Xperia XZ (Adreno 530, Android 8) | 8.9 | fails: post-processing `vkCreateGraphicsPipelines`, so Auto stops there |
+| P20 (Mali-G72) | fails: no vertex storage buffers | 22 |
+| POCO M5 (Mali-G57) | fails: no vertex storage buffers | 37 |
+
+The Honor 8A and Moto E4 Plus are 32-bit; the launcher refuses with "needs a 64-bit (arm64) device".
+The Pixel 2 is CPU-bound in the engine on both renderers (about 45% collision sweeps against moving world models, 5% audio mixing, all on the game thread). On Adreno 5xx GLES first ran at 4-6 fps with tile-shaped holes in the view model: the driver's per-draw `glBufferSubData` uniform ring. It now uses a persistently mapped ring.
 
 Phase 2 (2026-11-15, Note20 Ultra, GOG retail from SAF): taps skip the movies and continue the title and loading screens; the menus work by tap; in play the game controls show and move, look (drag), fire, quick save (`quick.ob2sav` in `user_files/openblood2/saves/retail`) and Back to the pause menu and back all work; the language files load (French checked, then set back to English).
 
