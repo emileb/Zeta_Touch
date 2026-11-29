@@ -62,7 +62,7 @@ Device sweep (2026-11-29, demo's first level; Note20 with the full game), GLES /
 | POCO M5 (Mali-G57) | fails: no vertex storage buffers | 37 |
 
 The Honor 8A and Moto E4 Plus are 32-bit; the launcher refuses with "needs a 64-bit (arm64) device".
-The Pixel 2 is CPU-bound in the engine on both renderers (about 45% collision sweeps against moving world models, 5% audio mixing, all on the game thread). On Adreno 5xx GLES first ran at 4-6 fps with tile-shaped holes in the view model: the driver's per-draw `glBufferSubData` uniform ring. It now uses a persistently mapped ring.
+The Pixel 2 is CPU-bound in the engine on both renderers (about 45% collision sweeps against moving world models, 5% audio mixing, all on the game thread). On Adreno 5xx GLES first ran at 4-6 fps with tile-shaped holes in the view model: the driver's per-draw `glBufferSubData` uniform ring. It now uses a persistently mapped ring. The Pixel 2 also lost whole 320 px bins of the world pass about one frame in 27 (lift walls and the gun flashing out); Adreno 5xx mishandles `glInvalidateFramebuffer`, so the driver skips it there.
 
 Phase 2 (2026-11-15, Note20 Ultra, GOG retail from SAF): taps skip the movies and continue the title and loading screens; the menus work by tap; in play the game controls show and move, look (drag), fire, quick save (`quick.ob2sav` in `user_files/openblood2/saves/retail`) and Back to the pause menu and back all work; the language files load (French checked, then set back to English).
 
