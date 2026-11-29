@@ -37,6 +37,10 @@ SAF folders need SAFFAL's `lstat` and `realpath` (added 2026-11-15): `std::files
 
 - `src/engine/runtime.cpp` (`__ANDROID__`): creates the GPU device with SDL's clip-distance, depth-clamp and indirect-first-instance features off; the renderer uses none of them, and SDL requires them by default. If that fails, it retries without sampler anisotropy and sets `gpu_sampler_anisotropy = false` (`gpu_registry.h`), so the world sampler doesn't ask for it.
 
+## HUD size
+
+The original HUD (status bar, objectives, weapon/item tabs, crosshair, communication strip) is pixel-sized art. SDL reports the Android window in pixels, so `hud.cpp`'s `hud_scale()` lays it out on `size / k` and draws it `k` times larger: `k` is the display scale (ImGui's `FontScaleDpi`), capped so the virtual screen keeps at least 480 lines (2.25 on 1080-line phones).
+
 ## Touch input
 
 Gameplay input goes in at the engine's action level (`InputAction`, `src/app/input_actions.h`), so it keeps working whatever the player rebinds. All engine-side hooks are under `BLOOD2_OPENTOUCH` (defined, with the project root on the include path, by `mobile/opentouch_deps.cmake`); the API is `mobile/opentouch_input.h`.
