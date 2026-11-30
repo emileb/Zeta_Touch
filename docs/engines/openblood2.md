@@ -67,7 +67,39 @@ Device sweep (2026-11-29, demo's first level; Note20 with the full game), GLES /
 | POCO M5 (Mali-G57) | 36.2 (texture-buffer path) | 37 |
 
 The Honor 8A and Moto E4 Plus are 32-bit; the launcher refuses with "needs a 64-bit (arm64) device".
-A bounding-box broad phase in `sweep_scene` (2026-11-29) took the Pixel 2 to 21.5 (Vulkan) / 22.1 (GLES) and the P20 to 29.4 / 22.6. Before it, the Pixel 2 was CPU-bound in the engine on both renderers (about 45% collision sweeps against moving world models, 5% audio mixing, all on the game thread). On Adreno 5xx GLES first ran at 4-6 fps with tile-shaped holes in the view model: the driver's per-draw `glBufferSubData` uniform ring. It now uses a persistently mapped ring. The Pixel 2 also lost whole 320 px bins of the world pass about one frame in 27 (lift walls and the gun flashing out); Adreno 5xx mishandles `glInvalidateFramebuffer`, so the driver skips it there.
+These fps figures are from before the 2026-11-30 performance pass below. A bounding-box broad phase in `sweep_scene` (2026-11-29) took the Pixel 2 to 21.5 (Vulkan) / 22.1 (GLES) and the P20 to 29.4 / 22.6. Before it, the Pixel 2 was CPU-bound in the engine on both renderers (about 45% collision sweeps against moving world models, 5% audio mixing, all on the game thread). On Adreno 5xx GLES first ran at 4-6 fps with tile-shaped holes in the view model: the driver's per-draw `glBufferSubData` uniform ring. It now uses a persistently mapped ring. The Pixel 2 also lost whole 320 px bins of the world pass about one frame in 27 (lift walls and the gun flashing out); Adreno 5xx mishandles `glInvalidateFramebuffer`, so the driver skips it there.
+
+## Performance (2026-11-30)
+
+Demo's first level, standing at the start, shadows on, 1080p. Fps before / after this pass:
+
+| Phone (GPU) | Vulkan | GLES |
+|---|---|---|
+| Pixel 2 (Adreno 540) | 21.5 / 53 | 22.1 / 49.5 |
+| Xperia XZ (Adreno 530) | fails, Auto uses GLES | 14.4 / 31.5 |
+| Note20 Ultra (Adreno 650, full game) | 60 / 60 (game thread 41% busy) | |
+
+The P20 and POCO were not on the tester. Walking the first room on the Pixel 2 runs at about 42.
+
+Both weak phones were bound by the game thread, and 78-81% of it was the simulation step, not rendering. Much of the engine's work scales with elapsed time rather than with frames (120 Hz physics substeps, rotation in half-unit arc steps, the audio mix), so a slow phone paid for it on every frame. What changed, all in the engine and all with identical results (a checksum of every object's state and of the audio mix over 630 bench frames is unchanged, and the 1144 engine tests pass):
+
+- **Touch notifications:** every substep of a moving body swept it against all ~640 objects. The loop now uses the same bounding-box reject as `sweep_scene` (`SweptBounds` in `server_physics.cpp`).
+- **Bodies at rest:** a body whose substep changes nothing and runs no callback skips the rest of that frame's substeps (24 gibs probed the floor six times a frame at 21 fps).
+- **Rotating brushes** (`RotateWorldModel`): the level's saw blade turned in about 100 steps a frame, each one copying its shape, rebuilding its collision tree and testing all 245 solid bodies. Bodies out of the blade's reach are skipped; with nothing in reach only the final pose is built, and with only brushes in reach each step computes the blade's bounds alone (`ContainerShape::transformed_bounds`).
+- **Audio:** 97% of the voices being mixed were out of earshot (gain 0); they now skip the per-sample loop and their streamed reads.
+- **Vulkan pacing:** `Runtime::initialize` allows 3 frames in flight. With SDL's default of 2 the game thread waited for a swapchain image every frame, which held the Pixel 2 at 22 fps (30 at lower resolutions) while GLES reached 47.
+
+What the Pixel 2's game thread does now, at 54 fps: simulation 51% (physics 22%, player movement 10%, object updates 6%, audio 4%), drawing 23%, scene update 18% (model poses 8%).
+
+Not done, in rough order of value:
+
+- Pickups never come to rest: each of the 13 in the level is swept against the world on every 120 Hz substep and sends itself a touch message (about 10% of the game thread). Skipping repeats would change how often game code is called, so it needs a decision.
+- Build with ThinLTO or `-Wl,-Bsymbolic-functions`: the vector helpers (`vector_add`, `vector_dot`, ...) are out-of-line calls through the PLT, about 4% of the thread in stubs alone. Not measured.
+- The world pixel shader loops over up to 16 shadow casters for every receiver pixel inside the union of their bounds. It did not limit either phone once the pacing was fixed, but it is the first thing to look at on a GPU-bound phone; Detail on Medium turns model shadows off.
+- V-Sync off in the game's Display options shows "Present mode not supported" on the Pixel 2's Vulkan driver (it works on GLES).
+- No render-scale option yet (see To do).
+
+Measuring: `--bench --bench-audio --world Demo_01` on the Mac steps at 1/60 s, three substeps a frame; the phones ran six, so a bench with a 46 ms step shows their costs. On device, `simpleperf record --app <pkg> -t <SDLThread tid> --call-graph dwarf --trace-offcpu`.
 
 Phase 2 (2026-11-15, Note20 Ultra, GOG retail from SAF): taps skip the movies and continue the title and loading screens; the menus work by tap; in play the game controls show and move, look (drag), fire, quick save (`quick.ob2sav` in `user_files/openblood2/saves/retail`) and Back to the pause menu and back all work; the language files load (French checked, then set back to English).
 
