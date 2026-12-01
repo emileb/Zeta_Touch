@@ -164,7 +164,7 @@ public class EntryActivity extends FragmentActivity
                         EngineOptionsRaze.class),
 
                 // arm64-only, SDL3 (app3000) and Vulkan
-                new GameEngine(GameEngine.Engine.OPENBLOOD2, 8, "Blood II", "openblood2", "", new String[]{"0.6.1"},
+                new GameEngine(GameEngine.Engine.OPENBLOOD2, 8, "Blood II", "openblood2", "", new String[]{"0.7.0"},
                         new String[][]{{"touchcontrols", "openblood2"}}, "",
                         GamepadDefinitions.getDefinition(AppInfo.Apps.RAZE_TOUCH), R.drawable.openblood2, 0, 0x008a0b0b, R.drawable.raze_button_bg_foucable,
                         EngineOptionsOpenBlood2.class),};
