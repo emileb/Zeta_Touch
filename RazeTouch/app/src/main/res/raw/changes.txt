@@ -1,6 +1,7 @@
-v5.0
-* Added Blood II: The Chosen (OpenBlood2), early version: needs a 64-bit device with Vulkan or OpenGL ES 3.1
-* NBlood: Fixed moving forward sometimes going backwards at high frame rates or with V-Sync, and over-sensitive strafing
+v4.1
+* Added Blood II: The Chosen (OpenBlood2, early version, 64-bit only)
+* NBlood: Fixed touch movement sometimes reversing
+* Fixed the launcher sometimes closing after quitting a game
 
 v4.0
 * Added RedNukem engine for Redneck Rampage, Rides Again and Duke Nukem 64

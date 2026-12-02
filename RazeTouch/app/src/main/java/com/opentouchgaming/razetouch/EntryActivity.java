@@ -105,9 +105,16 @@ public class EntryActivity extends FragmentActivity
         String[][] razeLoad = {{"touchcontrols", "openal", "zmusic", "raze"}, {"touchcontrols", "openal", "zmusic", "raze_1.5"},
                 {"touchcontrols", "openal", "zmusic", "raze_dev"}};
 
-        AppInfo.gameEngines = new GameEngine[]{new GameEngine(GameEngine.Engine.EDUKE32_AMC, 0, "AMC", "amc", "", new String[]{"5.2"},
-                new String[][]{{"touchcontrols", "GL4ES", "openal", "amc_dev"}}, " ", GamepadDefinitions.getDefinition(AppInfo.Apps.RAZE_TOUCH),
-                R.drawable.amctc, R.drawable.amctc, 0x00061cad, R.drawable.eduke_button_bg_foucable, EngineOptionsEDuke32_AMC.class),
+        AppInfo.gameEngines = new GameEngine[]{
+                // Its own row at the top: neither EDuke32 nor Raze. arm64-only, SDL3 (app3000) and Vulkan
+                new GameEngine(GameEngine.Engine.OPENBLOOD2, 8, "Blood II", "openblood2", "", new String[]{"0.7.0"},
+                        new String[][]{{"touchcontrols", "openblood2"}}, "",
+                        GamepadDefinitions.getDefinition(AppInfo.Apps.RAZE_TOUCH), R.drawable.openblood2, 0, 0x008a0b0b, R.drawable.eduke_button_bg_foucable,
+                        EngineOptionsOpenBlood2.class),
+
+                new GameEngine(GameEngine.Engine.EDUKE32_AMC, 0, "AMC", "amc", "", new String[]{"5.2"},
+                        new String[][]{{"touchcontrols", "GL4ES", "openal", "amc_dev"}}, " ", GamepadDefinitions.getDefinition(AppInfo.Apps.RAZE_TOUCH),
+                        R.drawable.amctc, R.drawable.amctc, 0x00061cad, R.drawable.eduke_button_bg_foucable, EngineOptionsEDuke32_AMC.class),
 
                 new GameEngine(GameEngine.Engine.EDUKE32_AWOL, 0, "A.W.O.L", "awol", "", new String[]{"stable"},
                         new String[][]{{"touchcontrols", "GL4ES", "openal", "awol"}}, " ", GamepadDefinitions.getDefinition(AppInfo.Apps.RAZE_TOUCH),
@@ -161,13 +168,7 @@ public class EntryActivity extends FragmentActivity
 
                 new GameEngine(GameEngine.Engine.RAZE_WW2GI, 7, "World War II GI", "ww2gi", "", razeVersions, razeLoad, " +set cl_syncinput 1 ",
                         GamepadDefinitions.getDefinition(AppInfo.Apps.RAZE_TOUCH), R.drawable.ww2gi, 0, 0x00d6731c, R.drawable.raze_button_bg_foucable,
-                        EngineOptionsRaze.class),
-
-                // arm64-only, SDL3 (app3000) and Vulkan
-                new GameEngine(GameEngine.Engine.OPENBLOOD2, 8, "Blood II", "openblood2", "", new String[]{"0.7.0"},
-                        new String[][]{{"touchcontrols", "openblood2"}}, "",
-                        GamepadDefinitions.getDefinition(AppInfo.Apps.RAZE_TOUCH), R.drawable.openblood2, 0, 0x008a0b0b, R.drawable.raze_button_bg_foucable,
-                        EngineOptionsOpenBlood2.class),};
+                        EngineOptionsRaze.class),};
 
         List<StorageConfigDialog.StorageExamples> examples = new ArrayList<>();
         examples.add(new StorageConfigDialog.StorageExamples("Duke Nukem 3D", "(DUKE3D.GRP):", StorageConfigDialog.PathLocation.BOTH, "/DUKE"));
@@ -226,22 +227,10 @@ public class EntryActivity extends FragmentActivity
     @Override
     protected void onCreate(Bundle savedInstanceState)
     {
-        // Before super.onCreate: a restored LauncherFragment is built there, and its tool buttons pick "Other apps" from website.
+        // App setup comes before super.onCreate: a LauncherFragment restored there builds its game launchers from it.
         AppInfo.website = "http://opentouchgaming.com/zeta-touch/";
         AppInfo.showRateButton = false;
         AppInfo.versionCheckKey = "zeta"; // non-null enables the online version check
-
-        super.onCreate(savedInstanceState);
-
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
-        this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
-
-        Utils.setImmersionMode(this, getWindow(), OptionsDialogKt.LAUNCHER_HIDE_NAV_BAR);
-        Utils.expandToCutout(this, getWindow(), OptionsDialogKt.LAUNCHER_EXPAND_INTO_NOTCH);
-
-        setContentView(R.layout.activity_entry);
-
-        Utils.setInsets(this, findViewById(R.id.activity_entry_top), false);
 
         AboutDialog.aboutRes = R.raw.about;
         AppInfo.key = key;
@@ -266,6 +255,18 @@ public class EntryActivity extends FragmentActivity
             AppSettings.setBoolOption(getApplication(), "scoped_first_show_done", false);
         }
         AppInfo.sidePanelImage = R.drawable.side_panel;
+
+        super.onCreate(savedInstanceState);
+
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+
+        Utils.setImmersionMode(this, getWindow(), OptionsDialogKt.LAUNCHER_HIDE_NAV_BAR);
+        Utils.expandToCutout(this, getWindow(), OptionsDialogKt.LAUNCHER_EXPAND_INTO_NOTCH);
+
+        setContentView(R.layout.activity_entry);
+
+        Utils.setInsets(this, findViewById(R.id.activity_entry_top), false);
 
         // Check that the activity is using the layout version with
         // the fragment_container FrameLayout
